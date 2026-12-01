@@ -21,7 +21,7 @@ categories — always sanity-check with `preview`.
 | `warm-cool` | mixes warm and cool hues | balanced, playful |
 | `analogous` | chromatic hues within a 35° arc | harmonious, gentle |
 | `complementary` | two hues ~150–210° apart | energetic contrast |
-| `earthy` | mostly ochre/brown/olive hues at mid lightness, moderate chroma | craft, coffee, outdoors |
+| `earthy` | mostly ochre/brown/olive hues (h° 30–100), L\* 20–64, C\* ≤ 50 | craft, coffee, outdoors |
 | `natural` | at least half the colors are greens/teals | eco, gardening |
 | `romantic` | pastel with light pinks/roses | weddings, beauty |
 | `neutral` | no chromatic colors | rare |

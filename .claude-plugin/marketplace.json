@@ -6,7 +6,7 @@
       "name": "wada-color-palettes",
       "source": "./",
       "description": "348 curated color palettes from Sanzo Wada's A Dictionary of Color Combinations, turned into accessible light + dark mode website tokens.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": { "name": "Azeem Parvez" },
       "license": "MIT"
     }

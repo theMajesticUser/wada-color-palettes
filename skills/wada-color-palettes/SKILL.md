@@ -1,6 +1,6 @@
 ---
 name: wada-color-palettes
-description: Pick harmonious color palettes for websites and apps from Sanzo Wada's "A Dictionary of Color Combinations" (348 curated palettes, 159 named colors), and turn them into accessible light + dark mode design tokens (CSS variables, Tailwind, SCSS, JSON) with WCAG contrast checks and an HTML preview. Use this skill whenever someone wants a color scheme, palette, theme, brand colors, or "colors that go together" for a site, landing page, app, dashboard, or UI — even if they don't mention Wada or the book — and whenever they ask for dark mode / light mode colors, vintage, Japanese, earthy, pastel, muted, or editorial color palettes, or want colors matching an existing hex.
+description: Suggest ready-to-use color schemes for websites and apps from Sanzo Wada's "A Dictionary of Color Combinations" (348 curated palettes, 159 named colors), showing every option in both light and dark mode so choosing is easy, then turn the chosen one into accessible design tokens (CSS variables, Tailwind, SCSS, JSON) with WCAG contrast checks and an HTML preview. Use this skill whenever someone wants a color scheme, palette, theme, brand colors, or "colors that go together" for a site, landing page, app, dashboard, or UI — even if they don't mention Wada or the book — and whenever they ask for dark mode / light mode colors, vintage, Japanese, earthy, pastel, muted, or editorial color palettes, or want colors matching an existing hex.
 ---
 
 # Wada Color Palettes
@@ -19,47 +19,80 @@ W="python3 <skill-dir>/scripts/wada.py"
 
 ## Workflow
 
-### 1. Understand the vibe
-Pin down, from the request (ask only if truly unclear): the mood (calm, playful,
-luxurious, earthy, techy...), any colors that must be included (a brand hex), and the
-stack (plain CSS, Tailwind, SCSS, design tokens).
+The goal is to make choosing **easy**: lead with a few ready-made suggestions the
+person can react to, each shown in light *and* dark mode, rather than asking them to
+browse 348 palettes or answer a questionnaire.
 
-### 2. Find candidate palettes
-Map the mood to tags and search. Tags are computed from the colors' CIELAB values;
-definitions are in `references/tags.md`.
+### 1. Suggest straight away
+Turn whatever they told you (business type, mood words, audience, brand hex) into a
+short brief and run `suggest`. Don't ask clarifying questions first — a vague brief
+still gets good, varied picks, and reacting to options is easier than describing taste.
 
 ```bash
-$W tags                                   # tag list with counts
-$W list --tags earthy,soft --limit 15     # filter (all tags must match)
-$W list --tags pastel --size 3            # only 3-color palettes
-$W search "#2a6f97"                       # nearest Wada colors to a brand hex + their palettes
-$W search blue                            # colors by name
-$W random --tags warm --count 5           # inspiration
-$W show 12 87 250                         # specific palettes
+$W suggest "cozy coffee shop website"
+$W suggest "fintech dashboard, trustworthy, brand #2a6f97"
+$W suggest "kids learning app, playful" --page 2      # 3 more, different options
+$W suggest "wedding photographer" --size 3            # only 3-color palettes
 ```
 
-Useful mood → tag mappings: calm/wellness → `soft`, `cool`, `natural`, `pastel`;
-organic/craft/coffee → `earthy`, `warm`, `muted`; bold/startup/sport → `vibrant`,
-`high-contrast`, `bold`; luxury/editorial → `dark`, `muted`, `high-contrast`;
-kids/playful → `vibrant`, `warm-cool`, `complementary`; romance/beauty → `romantic`,
-`pastel`. `references/catalog.md` lists every palette with its tags if you want to
-skim the whole book.
+It returns 3 options that are deliberately different from each other (no shared
+colors, visibly different main color), ranked with the best fit marked
+**recommended**. For each one you get a "why" line, the mood, and the light + dark
+**background / text / primary / accent** colors. It also writes
+`wada-suggestions.html`, which shows each option as a small website with light and
+dark side by side. Open it for them (`open wada-suggestions.html` on macOS) or give
+them the full path.
 
-Pick **3–5 candidates** that genuinely differ from one another so the user has a real
-choice — not five near-identical palettes.
+The "Understood as" line shows which words it recognised. If it says nothing was
+recognised, add mood words to the brief yourself (see the mapping below) and run it again.
 
-### 3. Show them visually
-Words like "Buffy Citrine #96874d" mean little to most people. Render a preview —
-it shows each palette as a mini website in both light and dark mode, with contrast
-ratios:
+### 2. Present the options so they're easy to compare
+Reply with a compact table, then your recommendation in one sentence, then a simple
+question. For example:
+
+| | Palette | Feel | Light mode (bg / text / primary) | Dark mode (bg / text / primary) |
+|---|---|---|---|---|
+| **1** ⭐ | #113 Seashell Pink + Vandyke Brown | warm, earthy, soft | `#fbf5f3` / `#4b3317` / `#4b3317` | `#231c16` / `#fdd4bd` / `#fdd4bd` |
+| 2 | #207 Sudan Brown + Glaucous Green + Black | earthy, strong contrast | … | … |
+| 3 | #26 Golden Yellow + Pale Raw Umber | warm, harmonious | … | … |
+
+> I'd go with **1**: espresso brown and a soft peach feel cozy without being dark,
+> and it flips nicely to a deep-brown dark mode. Preview: `<path>`.
+> Pick 1–3, say "more" for new options, or tell me what to change (warmer, bolder,
+> must include our green…).
+
+Keep the "feel" in plain words. If they say "more", use `--page 2`. If they want to
+adjust ("warmer", "less pink"), add those words to the brief and run `suggest` again.
+
+### Mood words `suggest` understands
+It recognises business types (coffee, bakery, spa, yoga, tech, saas, fintech, law,
+portfolio, fashion, luxury, kids, wedding, eco, gaming, ...) and feelings (cozy,
+calm, playful, elegant, bold, moody, fresh, minimal, vintage, japanese, zen, ...),
+plus any brand hex like `#2a6f97`. It looks for palettes that contain a close match
+to the hex.
+
+### Browsing by hand (when they want to explore)
+```bash
+$W tags                                   # mood tags, counts, plain meaning
+$W list --tags earthy,soft --limit 15     # filter (all tags must match)
+$W search "#2a6f97"                       # nearest Wada colors to a hex + their palettes
+$W search blue                            # colors by name
+$W gallery -o wada-gallery.html           # all 348, with mood filters + light/dark toggle
+```
+Tag definitions are in `references/tags.md`, and every palette is listed in
+`references/catalog.md`.
+
+### 3. Preview specific palettes (optional)
+If they ask about particular palette numbers (e.g. ones they saw in the gallery),
+render them in the same light + dark layout used for suggestions:
 
 ```bash
 $W preview 12 87 250 -o wada-preview.html      # light + dark by default
 ```
 
-Then open it (`open wada-preview.html` on macOS) or tell the user the path.
+Then open it, or give them the path.
 
-### 4. Generate tokens (light + dark together)
+### 4. Once they pick: generate tokens (light + dark together)
 ```bash
 $W tokens 87                      # CSS custom properties, light + dark (default)
 $W tokens 87 --format tailwind    # CSS vars + tailwind colors mapping
@@ -83,7 +116,8 @@ The script labels every role with its source. Pass the important bits on:
   be **derived** (a pale tint / deep shade of a palette color) so text is readable.
   Say which roles are straight from the book and which are derived — that's the
   honest answer, and users care about authenticity.
-- Body text always reaches ≥ 4.5:1 (it aims for 7:1); links ≥ 4.5:1. Relay any
+- Body text always reaches ≥ 4.5:1 (it aims for 7:1); links ≥ 4.5:1; the primary
+  (buttons) stands out from the background at ≥ 3:1, in both modes. Relay any
   `note:` lines, e.g. "accent is decorative only" means don't use it for text.
 - Credit the source: *A Dictionary of Color Combinations*, Sanzo Wada; data from
   mattdesl/dictionary-of-colour-combinations (MIT). The generated files already

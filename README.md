@@ -16,10 +16,11 @@ Ask your agent things like:
 
 ## What it does
 
+- **Suggests colors for you.** Describe your site in plain words ("cozy coffee shop", "calm yoga studio", "fintech dashboard, brand #2a6f97") and you get 3 different ready-made options. Each one shows its light and dark mode colors side by side, gives a short reason it fits, and the best one is marked as recommended. Say "more" for new options.
 - **Finds palettes** by mood tags (`earthy`, `pastel`, `vibrant`, `dark`, `warm`, `cool`, `analogous`, `complementary`…), by color name, or by nearest match to a hex.
-- **Previews** each palette as a mini website in light *and* dark mode, with contrast ratios.
+- **Previews** each palette as a mini website with light and dark mode side by side and contrast ratios. The gallery has mood filters, search, and a Both/Light/Dark switch.
 - **Generates tokens** in **CSS variables, Tailwind, SCSS or JSON**. Light and dark come in one file: it follows the visitor's OS setting via `prefers-color-scheme` and supports a manual `data-theme="dark"` toggle.
-- **Checks accessibility**: body text and links always reach WCAG AA (≥ 4.5:1). When a Wada color is too mid-tone for text or a background, the skill uses a tint or shade of that color and says which roles it changed, so you know what comes straight from the book.
+- **Checks accessibility**: in both modes, body text and links always reach WCAG AA (≥ 4.5:1) and buttons stand out from the page (≥ 3:1). When a Wada color is too mid-tone for text or a background, the skill uses a tint or shade of that color and says which roles it changed, so you know what comes straight from the book.
 
 ```css
 /* python3 scripts/wada.py tokens 1 */
@@ -57,11 +58,13 @@ You only need Python 3.8+. There are no dependencies.
 
 ```bash
 cd skills/wada-color-palettes
+python3 scripts/wada.py suggest "cozy coffee shop"     # 3 options, light + dark, with preview page
 python3 scripts/wada.py tags                          # mood tags + counts
 python3 scripts/wada.py list --tags earthy,soft       # filter palettes
 python3 scripts/wada.py search "#2a6f97"              # nearest Wada colors to a hex
 python3 scripts/wada.py preview 12 87 250 -o preview.html
 python3 scripts/wada.py tokens 87 --format tailwind   # light + dark tokens
+python3 scripts/wada.py gallery -o gallery.html       # all 348 with filters
 ```
 
 ## Layout
@@ -69,7 +72,7 @@ python3 scripts/wada.py tokens 87 --format tailwind   # light + dark tokens
 ```
 skills/wada-color-palettes/
 ├── SKILL.md                 # instructions the agent follows
-├── scripts/wada.py          # search, preview, token generator (stdlib only)
+├── scripts/wada.py          # suggest, search, preview, gallery, tokens (stdlib only)
 ├── data/colors.json         # the dataset (159 colors, 348 combinations)
 └── references/              # tag definitions, web usage guide, full catalog
 docs/index.html              # gallery of all palettes (GitHub Pages)
